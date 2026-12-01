@@ -149,10 +149,7 @@ const crsHref =
     ? `https://epsg.io/${d.spatial.crs.split(":")[1]}`
     : undefined;
 const hasSchema = d.structures.length > 0;
-// The STAC collection indexes templated files, so only those records link it
-const stacUrl = d.data.some((a) => a.href_template)
-  ? stacCollectionUrl(d.id)
-  : undefined;
+const stacUrl = stacCollectionUrl(d.id);
 // Record metadata lives in the catalog repo, so source + issue links point
 // there. Flat strings on purpose: Biome's Astro frontmatter parser trips on
 // template literals nested two deep.

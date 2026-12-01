@@ -26,14 +26,31 @@ const formatsById = new Map(
 // STAC catalogs are derived from these records by the publishing pipeline,
 // so records never store STAC URLs — the site assumes this layout instead.
 // If the pipeline publishes elsewhere, this is the one place to change.
-const STAC_ROOT = "https://digital-atlas.s3.amazonaws.com/cdh/stac";
+const STAC_ROOT = "https://cgiar-climate-data-hub.github.io/cdh-catalog/stac";
 
-// Collections aren't published yet: flip this once the pipeline writes them
-// and every STAC link on the site comes back
-const STAC_LIVE = false;
+// The collections the published catalog lists, read once per build. Not every
+// record becomes one (a record with no bbox doesn't), so only these are
+// linked. If the catalog can't be read, the site builds without STAC links.
+const stacIds: Set<string> = await fetch(`${STAC_ROOT}/catalog.json`, {
+  signal: AbortSignal.timeout(5000),
+})
+  .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
+  .then(
+    (catalog: { links: { rel: string; href: string }[] }) =>
+      new Set(
+        catalog.links
+          .filter((link) => link.rel === "child")
+          // "./<id>/collection.json"
+          .map((link) => link.href.split("/").at(-2) ?? ""),
+      ),
+  )
+  .catch((error) => {
+    console.warn(`STAC catalog not read (${error}): no STAC links`);
+    return new Set<string>();
+  });
 
 export function stacCollectionUrl(id: string) {
-  return STAC_LIVE ? `${STAC_ROOT}/${id}/collection.json` : undefined;
+  return stacIds.has(id) ? `${STAC_ROOT}/${id}/collection.json` : undefined;
 }
 
 // Days between values on a date-precision extent (P1D, P1W, P10D…)
@@ -418,7 +435,7 @@ export function datasetMd(
   const facts = [
     `URL: ${abs(`/catalog/${slug}/`)}`,
     `Metadata (JSON): ${abs(`/catalog/${slug}.json`)}`,
-    d.data.length && stac && `STAC collection: ${stac}`,
+    stac && `STAC collection: ${stac}`,
     ...inventories(d).map(
       ({ name }) =>
         `File list (${name}, CSV): ${abs(`/catalog/${slug}/${inventoryCsv(name)}`)}`,
@@ -605,7 +622,7 @@ export function datasetJsonLd(
               }),
             })),
     ),
-    ...(stac && d.data.some((a) => a.href_template)
+    ...(stac
       ? [
           {
             "@type": "DataDownload",
