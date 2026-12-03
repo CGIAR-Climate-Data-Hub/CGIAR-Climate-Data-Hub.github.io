@@ -4,7 +4,11 @@ import { getCollection } from "astro:content";
 import type { APIRoute } from "astro";
 import { currentReleases } from "@/lib/catalog";
 import { allTutorials, publishedWikis } from "@/lib/collections";
-import { SITE_PUBLISHER_NAME, SKILLS_SITE } from "@/site.config";
+import {
+  SITE_PUBLISHER_NAME,
+  SKILLS_SITE,
+  STAC_CATALOG_URL,
+} from "@/site.config";
 
 export const GET: APIRoute = async ({ site }) => {
   const abs = (path: string) => new URL(path, site).href;
@@ -43,6 +47,7 @@ ${tutorials.map((t) => line(t.data.title, `/tutorials/${t.id}/${t.filePath?.ends
 
 - [Catalog](${abs("/catalog/")}): Browse and filter all datasets
 - [Catalog index](${abs("/catalog.json")}): Machine-readable schema.org DataCatalog of every record (per-record raw metadata at /catalog/<id>.json)
+- [STAC catalog](${STAC_CATALOG_URL}): The catalog as STAC, one Collection per dataset that has a spatial extent, listing its files
 - [For AI & agents](${abs("/ai/")}): Agent skills and every machine-readable endpoint, documented
 - [Agent skills docs](${SKILLS_SITE}): Ready-made skills (open Agent Skills format) that teach assistants Hub workflows, with install guides
 - [FAQ](${abs("/faq/")}): Access, licensing, formats, and contributing

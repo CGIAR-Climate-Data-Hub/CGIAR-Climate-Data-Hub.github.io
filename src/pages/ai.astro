@@ -4,7 +4,12 @@ import PageHead from "@/components/PageHead.astro";
 import SectionHeader from "@/components/SectionHeader.astro";
 import Layout from "@/layouts/Layout.astro";
 import { githubUrl } from "@/lib/github";
-import { SITE_NAME, SKILLS_REPO, SKILLS_SITE } from "@/site.config";
+import {
+  SITE_NAME,
+  SKILLS_REPO,
+  SKILLS_SITE,
+  STAC_CATALOG_URL,
+} from "@/site.config";
 
 const skills = (await getCollection("skills")).sort((a, b) =>
   a.data.name.localeCompare(b.data.name),
@@ -38,6 +43,12 @@ const ENDPOINTS = [
     href: undefined,
     title: "Record metadata",
     desc: "Each record's full metadata as JSON at a stable URL beside its page — variables, dimensions, assets, licensing. The same record the Markdown twin embeds, for clients that want plain JSON.",
+  },
+  {
+    path: new URL(STAC_CATALOG_URL).pathname,
+    href: STAC_CATALOG_URL,
+    title: "STAC catalog",
+    desc: "The catalog as STAC, for tools that speak it: one Collection per dataset that has a spatial extent, listing its files, with Items for files split by time or place.",
   },
   {
     path: "<page>/index.md",

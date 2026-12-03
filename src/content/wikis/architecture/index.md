@@ -2,7 +2,7 @@
 title: Data Hub Architecture
 description: How the Hub is designed and why it was built the way it is. The metadata, cloud-native data, the build pipeline, and the machine interfaces.
 group: The Hub
-updated: 2026-09-14
+updated: 2026-12-03
 author:
   - Andres Aguilar
   - Diego Agudelo
@@ -207,12 +207,10 @@ This Python package is inspired by
 [pygeometa](https://github.com/geometa/pygeometa) and will provide tools and
 functions to read, write, and validate records, while also providing the
 interface to convert records to STAC, OGC API Records, Datapackage, and other
-community metadata formats. `io.py` reads the raw authoring YAML, `model.py`
-parses it into a typed `CDHRecord`, and a small registry of pluggable output
-schemas (`STACOutputSchema`, `OGCRecordsOutputSchema`) encodes that typed record
-into the target format - `metadata-tools generate --schema stac` It is intended
-to be wired into the CI systems of the Hub, publishing records in the Hub STAC
-Catalog and other systems as they are submitted.
+community metadata formats. `metadata-tools generate` converts a single record,
+and `metadata-tools build` turns a folder of records into a static STAC catalog.
+The Hub's CI runs the latter to publish the Hub STAC Catalog as records are
+merged.
 
 ### Publishing and versioning
 
@@ -285,10 +283,19 @@ pipeline, rebuilding the Hub website with the updated catalog through the
 canonical source of metadata records, while automated builds keep the website
 aligned with it and reduce the need for manual updates.
 
-An additional workflow, currently under development, will use the
-[cdh-metadata-tools package](#additional-metadata-tooling) to convert records
-into STAC and other community formats and publish them to cloud storage for
-distribution and usage.
+A second workflow uses the
+[cdh-metadata-tools package](#additional-metadata-tooling) to build a static
+[STAC catalog](https://cgiar-climate-data-hub.github.io/cdh-catalog/stac/catalog.json)
+from the records and publish it to GitHub Pages, beside the source records. Each
+record with a spatial extent becomes a STAC Collection. The website reads this
+catalog on every build and links a dataset page to its Collection only when the
+catalog lists one, so the site never points at a Collection that was not
+published.
+
+Links inside the records are checked automatically: on every pull request that
+changes a record, and across the whole catalog once a week. The weekly check
+opens an issue for each record with a broken link and closes it once the link
+works again.
 
 ## Data storage and distribution
 

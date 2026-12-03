@@ -24,7 +24,6 @@ import {
   licensor,
   normalizeBboxes,
   recordSlug,
-  stacCollectionUrl,
   temporalText,
   versionChain,
   versionedSlug,
@@ -35,6 +34,7 @@ import { shikiConfig } from "@/lib/code-block";
 import { allTutorials } from "@/lib/collections";
 import { blobUrl, editUrl, githubUrl } from "@/lib/github";
 import { quickstart } from "@/lib/snippets";
+import { stacCollectionUrl } from "@/lib/stac";
 import { commodity } from "@/lib/vocab";
 import { CATALOG_REPO, SITE_NAME } from "@/site.config";
 
@@ -149,7 +149,7 @@ const crsHref =
     ? `https://epsg.io/${d.spatial.crs.split(":")[1]}`
     : undefined;
 const hasSchema = d.structures.length > 0;
-const stacUrl = stacCollectionUrl(d.id);
+const stacUrl = stacCollectionUrl(d);
 // Record metadata lives in the catalog repo, so source + issue links point
 // there. Flat strings on purpose: Biome's Astro frontmatter parser trips on
 // template literals nested two deep.
@@ -663,10 +663,11 @@ const jsonLd = datasetJsonLd(
             </p>
             {stacUrl && (
               <p class="section-sub">
-                Machine-readable file index:{" "}
+                Also published as a{" "}
                 <a href={stacUrl} rel="noreferrer">
                   STAC Collection
                 </a>
+                .
               </p>
             )}
           </header>

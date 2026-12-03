@@ -2,6 +2,7 @@
 import type { CollectionEntry } from "astro:content";
 import formatVocab from "@/assets/format-vocab.json";
 import { authorName, type Citable, citationText } from "@/lib/citation";
+import { stacCollectionUrl } from "@/lib/stac";
 import {
   axisValues,
   DURATION,
@@ -22,36 +23,6 @@ import {
 const formatsById = new Map(
   formatVocab.concepts.map((format) => [format.id, format]),
 );
-
-// STAC catalogs are derived from these records by the publishing pipeline,
-// so records never store STAC URLs — the site assumes this layout instead.
-// If the pipeline publishes elsewhere, this is the one place to change.
-const STAC_ROOT = "https://cgiar-climate-data-hub.github.io/cdh-catalog/stac";
-
-// The collections the published catalog lists, read once per build. Not every
-// record becomes one (a record with no bbox doesn't), so only these are
-// linked. If the catalog can't be read, the site builds without STAC links.
-const stacIds: Set<string> = await fetch(`${STAC_ROOT}/catalog.json`, {
-  signal: AbortSignal.timeout(5000),
-})
-  .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
-  .then(
-    (catalog: { links: { rel: string; href: string }[] }) =>
-      new Set(
-        catalog.links
-          .filter((link) => link.rel === "child")
-          // "./<id>/collection.json"
-          .map((link) => link.href.split("/").at(-2) ?? ""),
-      ),
-  )
-  .catch((error) => {
-    console.warn(`STAC catalog not read (${error}): no STAC links`);
-    return new Set<string>();
-  });
-
-export function stacCollectionUrl(id: string) {
-  return stacIds.has(id) ? `${STAC_ROOT}/${id}/collection.json` : undefined;
-}
 
 // Days between values on a date-precision extent (P1D, P1W, P10D…)
 function dayStep(dim?: {
@@ -429,7 +400,7 @@ export function datasetMd(
 ) {
   const abs = (path: string) => new URL(path, site).href;
   const slug = recordSlug(d);
-  const stac = stacCollectionUrl(d.id);
+  const stac = stacCollectionUrl(d);
   const citation = citable(d);
   const temporal = temporalText(d.temporal);
   const facts = [
@@ -529,7 +500,7 @@ export function datasetJsonLd(
   catalogUrl: string,
 ) {
   const boxes = normalizeBboxes(d.spatial?.bbox) ?? [];
-  const stac = stacCollectionUrl(d.id);
+  const stac = stacCollectionUrl(d);
   const variables = d.structures.flatMap((s) => s.variables);
   const withRole = (role: string) =>
     d.contact.filter((c) => c.roles.includes(role)).map(contactToSchemaOrg);
@@ -626,7 +597,7 @@ export function datasetJsonLd(
       ? [
           {
             "@type": "DataDownload",
-            name: "STAC Collection (machine-readable index of all files)",
+            name: "STAC Collection",
             contentUrl: stac,
             encodingFormat: "application/json",
           },
