@@ -58,6 +58,12 @@ const ENDPOINTS = [
     desc: "The skills above, published for automatic discovery — each entry carries a download URL and a sha256 digest agents verify before installing.",
   },
   {
+    path: "/.well-known/agent-skills/<skill>/SKILL.md",
+    href: undefined,
+    title: "Skill files",
+    desc: "Every skill's files at stable URLs, so an agent can read a skill straight from the web without installing it — start at SKILL.md and follow its relative links to the rest.",
+  },
+  {
     path: "document.modelContext",
     href: undefined,
     title: "WebMCP tools",
