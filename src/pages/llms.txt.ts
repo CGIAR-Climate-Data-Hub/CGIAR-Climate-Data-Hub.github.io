@@ -1,6 +1,6 @@
 // llms.txt — a compact, AI-readable map of the site, generated from the collections.
 
-import { getCollection } from "astro:content";
+import { getCollection, getEntry } from "astro:content";
 import type { APIRoute } from "astro";
 import { currentReleases } from "@/lib/catalog";
 import { allTutorials, publishedWikis } from "@/lib/collections";
@@ -11,6 +11,12 @@ export const GET: APIRoute = async ({ site }) => {
   const catalog = currentReleases(await getCollection("catalog"));
   const wikis = await publishedWikis();
   const tutorials = await allTutorials();
+  // Left out when the skill is missing (example fixtures, a rename upstream)
+  // so the link can never be dead.
+  const hubSkill = await getEntry("skills", "climate-data-hub");
+  const skillPointer = hubSkill
+    ? `AI agents: to find, inspect, and load datasets, follow the [${hubSkill.data.name} skill](${abs(`/.well-known/agent-skills/${hubSkill.id}/SKILL.md`)}).\n\n`
+    : "";
 
   const line = (title: string, url: string, desc: string) =>
     `- [${title.replaceAll("[", "\\[").replaceAll("]", "\\]")}](${abs(url)}): ${desc.trim().replace(/\s+/g, " ")}`;
@@ -21,7 +27,7 @@ export const GET: APIRoute = async ({ site }) => {
 
 The Hub also provides practical tutorials and wiki documentation for finding, evaluating, accessing, and using its datasets.
 
-For an expanded, single-file representation of the Hub's documentation and dataset metadata, see [llms-full.txt](${abs("/llms-full.txt")}).
+${skillPointer}For an expanded, single-file representation of the Hub's documentation and dataset metadata, see [llms-full.txt](${abs("/llms-full.txt")}).
 
 Each dataset record has stable machine-readable JSON metadata and embedded schema.org/Dataset markup. Cite datasets using the citation on each record page, which preserves credit to the original publisher.
 
