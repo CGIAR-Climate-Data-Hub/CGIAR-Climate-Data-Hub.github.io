@@ -15,9 +15,11 @@ don't reach it: `RECORDS_DIR` local checkout, `RECORDS_REF` branch,
 for `/ai/`) is fetched the same way from the `skills` repo's `.agents/skills/`
 (`src/lib/skills.ts`; overrides: `SKILLS_DIR`, `SKILLS_REF`, `SKILLS_REPO`). Dev
 fixtures live in `examples/records/` and `examples/skills/` —
-`bun run dev:example` builds from them (see each folder's README). Content
-collections are defined in `src/content.config.ts`; site-wide constants live in
-`src/site.config.ts`.
+`bun run dev:example` builds from them (see each folder's README). Dataset pages
+link their STAC Collection only when the STAC catalog `cdh-catalog` publishes
+lists it (`src/lib/stac.ts`, read once per build; unreachable = warn locally,
+fail in CI). Content collections are defined in `src/content.config.ts`;
+site-wide constants live in `src/site.config.ts`.
 
 ## Commands
 

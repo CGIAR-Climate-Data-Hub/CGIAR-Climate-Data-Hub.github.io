@@ -91,6 +91,14 @@ fixtures in `examples/records/` — a populated catalog for frontend work withou
 cloning `cdh-catalog`. The fixtures are dev-only: nothing uses them unless
 `RECORDS_DIR` points at them.
 
+### STAC links
+
+`cdh-catalog` also publishes a STAC catalog built from the records. Each build
+reads its root (`STAC_CATALOG_URL` in `src/site.config.ts`) and links a dataset
+page to its STAC Collection only if the root lists one (`src/lib/stac.ts`). If
+the root can't be read, a local build warns and leaves the links out; a build in
+CI fails, so a deploy never drops them silently.
+
 Don't commit record YAML to this repo — `src/content/catalog/` is gitignored and
 anything in it is ignored by the build; records belong in `cdh-catalog`.
 

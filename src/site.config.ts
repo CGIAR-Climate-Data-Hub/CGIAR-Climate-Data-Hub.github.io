@@ -24,3 +24,7 @@ export const SCHEMA_SERIES = "v0.5";
 
 // org/repo slug of the catalog metadata repo (record source + data issues)
 export const CATALOG_REPO = "CGIAR-Climate-Data-Hub/cdh-catalog";
+
+// Root of the STAC catalog that cdh-catalog publishes from the records.
+// Collections sit beside it at <id>/collection.json (see src/lib/stac.ts)
+export const STAC_CATALOG_URL = `${SITE_URL}/cdh-catalog/stac/catalog.json`;

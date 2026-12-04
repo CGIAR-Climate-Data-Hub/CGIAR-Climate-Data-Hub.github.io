@@ -2,6 +2,7 @@
 import type { CollectionEntry } from "astro:content";
 import formatVocab from "@/assets/format-vocab.json";
 import { authorName, type Citable, citationText } from "@/lib/citation";
+import { stacCollectionUrl } from "@/lib/stac";
 import {
   axisValues,
   DURATION,
@@ -22,19 +23,6 @@ import {
 const formatsById = new Map(
   formatVocab.concepts.map((format) => [format.id, format]),
 );
-
-// STAC catalogs are derived from these records by the publishing pipeline,
-// so records never store STAC URLs — the site assumes this layout instead.
-// If the pipeline publishes elsewhere, this is the one place to change.
-const STAC_ROOT = "https://digital-atlas.s3.amazonaws.com/cdh/stac";
-
-// Collections aren't published yet: flip this once the pipeline writes them
-// and every STAC link on the site comes back
-const STAC_LIVE = false;
-
-export function stacCollectionUrl(id: string) {
-  return STAC_LIVE ? `${STAC_ROOT}/${id}/collection.json` : undefined;
-}
 
 // Days between values on a date-precision extent (P1D, P1W, P10D…)
 function dayStep(dim?: {
@@ -412,13 +400,13 @@ export function datasetMd(
 ) {
   const abs = (path: string) => new URL(path, site).href;
   const slug = recordSlug(d);
-  const stac = stacCollectionUrl(d.id);
+  const stac = stacCollectionUrl(d);
   const citation = citable(d);
   const temporal = temporalText(d.temporal);
   const facts = [
     `URL: ${abs(`/catalog/${slug}/`)}`,
     `Metadata (JSON): ${abs(`/catalog/${slug}.json`)}`,
-    d.data.length && stac && `STAC collection: ${stac}`,
+    stac && `STAC collection: ${stac}`,
     ...inventories(d).map(
       ({ name }) =>
         `File list (${name}, CSV): ${abs(`/catalog/${slug}/${inventoryCsv(name)}`)}`,
@@ -512,7 +500,7 @@ export function datasetJsonLd(
   catalogUrl: string,
 ) {
   const boxes = normalizeBboxes(d.spatial?.bbox) ?? [];
-  const stac = stacCollectionUrl(d.id);
+  const stac = stacCollectionUrl(d);
   const variables = d.structures.flatMap((s) => s.variables);
   const withRole = (role: string) =>
     d.contact.filter((c) => c.roles.includes(role)).map(contactToSchemaOrg);
@@ -605,11 +593,11 @@ export function datasetJsonLd(
               }),
             })),
     ),
-    ...(stac && d.data.some((a) => a.href_template)
+    ...(stac
       ? [
           {
             "@type": "DataDownload",
-            name: "STAC Collection (machine-readable index of all files)",
+            name: "STAC Collection",
             contentUrl: stac,
             encodingFormat: "application/json",
           },
