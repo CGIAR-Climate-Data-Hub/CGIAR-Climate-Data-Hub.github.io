@@ -785,6 +785,27 @@ a.btn:not([href]),
   height: auto;
 }
 
+/* Markdown tables and notebook (pandas) tables. The table border rule
+   overrides the border="1" attribute pandas writes. */
+.prose table {
+  margin: 0 0 var(--space-4);
+  font-size: var(--font-size-5);
+  border-collapse: collapse;
+  border: 0;
+}
+
+.prose th,
+.prose td {
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.prose thead th {
+  background: var(--grey-1);
+}
+
 /* Code-block chrome (added around shiki blocks at build time — src/lib/code-block.ts) */
 .code-block {
   margin: 0 0 var(--space-4);
