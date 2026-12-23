@@ -61,7 +61,6 @@ dashboard.
 This wiki documents the climate security resources in the Hub. It explains what
 each dataset is, how it was produced, how the datasets fit together, how to load
 and combine them, and where they should not be used. It covers:
-
 - the analytical questions behind the data and the CGIAR Climate Security
   Observatory;
 - the climate security records in the catalog: 13 country hotspot grids, a set
@@ -189,7 +188,6 @@ did not use is empty (null) throughout its file.
 The files were cleaned for publication without changing any remaining value:
 empty strings were set to null and duplicate or intermediate columns dropped.
 Two kinds of content were removed on purpose:
-
 - **ACLED event counts** (events, fatalities, and counts of event types,
   sub-event types and actors) were removed due to ACLED data licensing
   restrictions. Only the conflict clusters derived from them are published.
@@ -230,7 +228,6 @@ code and how it was summarised over time.
 
 Four indices on a global grid of about 0.7 degrees (roughly 78 km at the
 equator), each normalised to 0–1, where higher means more hazardous:
-
 - `heat_index`
 - `drought_index`
 - `flood_index`
@@ -293,7 +290,6 @@ The spatial analysis answers the WHERE and WHO questions in the CSO. Its
 objective is to map the climate–conflict nexus and identify where specific
 combinations of conflict, climate conditions and socio-economic vulnerability
 occur together. It runs in four stages:
-
 1. **Climate clusters.** A pattern-based spatial clustering approach (Nowosad, 2021)
    groups the megapixel grid using agro-climatic indices as input.
 2. **Conflict clusters.** ACLED events within each megapixel are clustered in
@@ -320,7 +316,6 @@ The network analysis answers the question: WHAT is the underlying structure of
 the climate, conflict and socio-economic system in a country? It uses
 regularised partial correlation networks (Epskamp and Fried, 2018), a type of
 pairwise Markov random field.
-
 1. Variables are aggregated to grid cells for each country, and
    multicollinearity among them is addressed.
 2. Pairwise correlations are computed: Spearman rank correlations for continuous
@@ -347,7 +342,6 @@ CGIAR Climate Security and published on Harvard Dataverse
 table was aggregated from the UNHCR Refugee Data Finder and published on
 Dataverse ([doi:10.7910/DVN/XO8AOS](https://doi.org/10.7910/DVN/XO8AOS)). Hazard
 definitions are as follows:
-
 - **Heat:** number of days per year on which the Heat Index (apparent
   temperature, combining air temperature and relative humidity; NOAA/US National
   Weather Service) reaches or exceeds 41 °C, the threshold for dangerous to

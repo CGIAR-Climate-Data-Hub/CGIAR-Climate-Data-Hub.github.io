@@ -493,9 +493,19 @@ a.btn:not([href]),
   min-inline-size: 0;
   padding: 0;
   margin: 0;
-  overflow: hidden;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
+}
+
+/* The end options round themselves, so the selected fill can cover the frame */
+.seg > :first-child {
+  border-start-start-radius: calc(var(--radius-md) - 1px);
+  border-end-start-radius: calc(var(--radius-md) - 1px);
+}
+
+.seg > :last-child {
+  border-start-end-radius: calc(var(--radius-md) - 1px);
+  border-end-end-radius: calc(var(--radius-md) - 1px);
 }
 
 .seg > * {
@@ -528,6 +538,7 @@ a.btn:not([href]),
   font-weight: 600;
   color: var(--text-inverse);
   background: var(--cdh-blue-950);
+  box-shadow: 0 0 0 1px var(--cdh-blue-950);
 }
 
 .container {
@@ -689,6 +700,8 @@ a.btn:not([href]),
 .prose {
   font-size: var(--font-size-6);
   line-height: 1.7;
+  /* Long URLs and identifiers have no break points */
+  overflow-wrap: break-word;
 }
 
 .prose > :first-child {
@@ -788,7 +801,10 @@ a.btn:not([href]),
 /* Markdown tables and notebook (pandas) tables. The table border rule
    overrides the border="1" attribute pandas writes. */
 .prose table {
+  /* A block box, so a table wider than the page scrolls inside itself */
+  display: block;
   margin: 0 0 var(--space-4);
+  overflow-x: auto;
   font-size: var(--font-size-5);
   border-collapse: collapse;
   border: 0;
