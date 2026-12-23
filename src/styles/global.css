@@ -689,6 +689,8 @@ a.btn:not([href]),
 .prose {
   font-size: var(--font-size-6);
   line-height: 1.7;
+  /* Long URLs and identifiers have no break points */
+  overflow-wrap: break-word;
 }
 
 .prose > :first-child {
