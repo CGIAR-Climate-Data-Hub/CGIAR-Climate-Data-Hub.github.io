@@ -12,7 +12,9 @@ import {
   heldStructures,
   httpUrl,
   resolveTemplate,
+  stacCollectionUrl,
 } from "@/lib/catalog";
+import { SITE_URL } from "@/site.config";
 
 const FILES = import.meta.glob("/src/snippets/*", {
   eager: true,
@@ -67,6 +69,7 @@ export const LANGUAGES = [
   { id: "python", ext: "py", label: "Python", script: "text/x-python" },
   { id: "r", ext: "R", label: "R", script: "text/x-r" },
   { id: "sh", ext: "sh", label: "CLI" },
+  { id: "md", ext: "md", label: "Prompt" },
 ];
 
 // The language an author's script is in, by its media type
@@ -143,6 +146,24 @@ async function authorExample(d: CatalogRecord, mediaType: string) {
   return code ? { code, url } : undefined;
 }
 
+// A prompt handing the record to an AI agent (idea from dynamical.org's
+// catalog). The Markdown twin embeds the record's YAML.
+const SKILL = "climate-data-hub";
+
+function prompt(d: CatalogRecord) {
+  const stac = stacCollectionUrl(d.id);
+  return [
+    `Use the ${SKILL} skill to analyse this dataset from the CGIAR Climate Action Data Hub.`,
+    "",
+    `Dataset: ${d.title}`,
+    `Record: ${SITE_URL}/catalog/${d.id}/index.md`,
+    stac && `STAC collection: ${stac}`,
+    `Skill: ${SITE_URL}/.well-known/agent-skills/${SKILL}/SKILL.md`,
+  ]
+    .filter((l) => l !== undefined)
+    .join("\n");
+}
+
 // Quick start per language: the authors' own script where the record ships
 // one, else one short generated block per format, stacked. A restricted
 // record gets no generated code: its URLs don't open as the templates assume
@@ -162,5 +183,8 @@ export async function quickstart(d: CatalogRecord, restricted = false) {
             .join("\n\n"));
     if (block) code[l.id] = block;
   }
+  // Only current public releases: the rest have no Markdown twin or need
+  // credentials the skill can't supply
+  if (!restricted && !d.deprecated) code.md = prompt(d);
   return { code, authored };
 }
