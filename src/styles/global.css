@@ -801,7 +801,10 @@ a.btn:not([href]),
 /* Markdown tables and notebook (pandas) tables. The table border rule
    overrides the border="1" attribute pandas writes. */
 .prose table {
+  /* A block box, so a table wider than the page scrolls inside itself */
+  display: block;
   margin: 0 0 var(--space-4);
+  overflow-x: auto;
   font-size: var(--font-size-5);
   border-collapse: collapse;
   border: 0;
